@@ -2,13 +2,13 @@
 
 == Overview == 
 
-* [[/Introduction | Introduction]]
-* [[/Fundamentals | Fundamentals]]
-* [[/Related Work | Related Work]]
-* [[/Concept | Concept ]]
-* [[/Implementation | Implementation]]
-* [[/Evaluation | Evaluation]]
-* [[/Summary and Outlook | Summary and Outlook]]
+* [[Introduction | Introduction]]
+* [[Fundamentals | Fundamentals]]
+* [[Related Work | Related Work]]
+* [[Concept | Concept ]]
+* [[Implementation | Implementation]]
+* [[Evaluation | Evaluation]]
+* [[Summary and Outlook | Summary and Outlook]]
 
 == Presentations == 
 PowerPoint or OpenOffice versions of your presentations
@@ -16,7 +16,7 @@ PowerPoint or OpenOffice versions of your presentations
 
 == Print Version  ==
 To provide all information of your project in a compact and printable way, you have to create a print version of your page.
-* [[/Print Version| Print Version]]
+* [[Print Version| Print Version]]
 
 == Literature ==
 * {{Cite journal| publisher = SAGE Publications Ltd STM| doi = 10.1177/0278364917735594| volume = 36| issue = 13-14| pages = 1455–1473| last1 = ten Pas| first1 = Andreas| last2 = Gualtieri| first2 = Marcus| last3 = Saenko| first3 = Kate| last4 = Platt| first4 = Robert| title = Grasp Pose Detection in Point Clouds| journal = The International Journal of Robotics Research| date = 2017}}
