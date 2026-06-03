@@ -1,12 +1,14 @@
 ## RGB-D Camera and Point Clouds
-
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_camera.png" width="300" align="right" alt="Figure 2: RGB-D camera architecture" />
-
-**Figure 2:** RGB-D camera architecture showing the RGB camera unit and depth module. [researchgate](https://www.researchgate.net/figure/Schematic-diagram-of-the-depth-video-camera13_fig2_220234154)
-
 An RGB-D camera provides both color information and depth information from the environment. As illustrated in **Figure 2**, the camera system consists of two primary components: an RGB camera unit and a depth module. The RGB camera unit captures color information for each pixel in the scene. The depth module, which typically employs infrared (IR) projection and imaging, captures distance information by measuring how far each pixel is from the camera. The depth module includes an IR projector, an IR camera, and associated optics such as a taking lens and beam splitter, which work together to calculate depth values based on the time-of-flight or structured light principle.
 
 Once the camera has acquired both color and depth data, these two information streams are aligned and fused. For each pixel in the depth image, there is a corresponding color value from the RGB image. This combined data is then converted into a 3D point cloud representation, where every point in space is defined by its XYZ coordinates (derived from depth) and optionally its RGB color values (derived from the RGB camera). The field of view (FOV) and field of illumination (FOI) determine which parts of the scene are captured, with a practical near and far range limiting the effective sensing distance.
+<figure>
+    <img src="https://github.com/user-attachments/assets/0d31a4c9-bfda-445b-982e-c87786631f1c" width="400" alt="Figure 2: RGB-D camera architecture" />
+    <figcaption>
+        <strong>Figure 2:</strong> RGB-D camera architecture showing the RGB camera unit and depth module. 
+        <a href="https://www.researchgate.net/figure/Schematic-diagram-of-the-depth-video-camera13_fig2_220234154">researchgate</a>
+    </figcaption>
+</figure>
 
 ---
 
@@ -70,11 +72,10 @@ Motion planning is the process of generating a collision-free path from the robo
 
 ### A Simple Example
 
+
+> [Click to play: Motion planning demonstration](https://github.com/user-attachments/assets/846764ea-11cd-42be-a5b4-52bb0c9d0328)
+
 **Video 1:** Motion planning illustration. The current state and goal state are separated by an obstacle. Without planning, the robot may collide. A planner finds a collision-free path around the obstacle.
-
-[![Motion planning example](https://img.youtube.com/vi/PLACEHOLDER/0.jpg)](https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_with_planner.mp4)
-
-*Click to play video*
 
 As shown in **Video 1**, consider a scenario where the robot's current state is on one side of an obstacle, and the desired goal state is on the opposite side. Without a motion planner, the robot might attempt to move directly toward the goal in a straight line, potentially colliding with the obstacle. A motion planner, however, searches for an alternative path that goes around the obstacle while avoiding collisions. The video illustrates this concept: the direct path intersects the obstacle, while the planned path safely navigates around it.
 
