@@ -23,8 +23,3 @@ To provide all information of your project in a compact and printable way, you h
 
 == Links ==
 * [https://moveit.picknik.ai/main/index.html MoveIt 2 Documentation]
-
-== Group Members == 
-* [mailto:manjeet@campus.uni-paderborn.de Manjeet Jha]
-	
-[[Category:RRS (WS 2025/26) - Object Handling]]
