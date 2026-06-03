@@ -18,13 +18,6 @@ The region of interest defines where in the workspace grasps should be detected.
 
 The goal of grasp candidate sampling is to find a large set of 6-DOF hand poses where a grasp might be located. These grasp candidates should be distributed over the graspable portions of the object surface as evenly as possible.
 
-<figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_Grasp_Candidates.png" width="400" alt="Figure 8: Coordinate frame with hand superimposed" />
-    <figcaption>
-        <strong>Figure 8:</strong> Coordinate frame of F(p) with the hand superimposed at the origin. <sup>[1]</sup>
-    </figcaption>
-</figure>
-
 Let **W** ⊆ ℝ³ denote the robot workspace. Let **C** ⊂ **W** denote the set of points in the 3D point cloud perceived by the depth sensor. Let **R** ⊂ **W** denote the region of interest where grasps will be detected. Let B(h) ⊆ **W** denote the volume occupied by the hand in configuration h ∈ **R** when the fingers are fully open. Define the **closing region**, C(h) ⊆ **W**, as the volumetric region swept out by the fingers when they close. Grasp candidates are sampled to satisfy two conditions:
 
 **Condition 1:** The body of the hand is not in collision with the point cloud:
@@ -52,6 +45,13 @@ Assuming a noisy point cloud, neither condition is strictly necessary or suffici
    - v₂(p) corresponds to the middle eigenvalue (axis of major principal curvature)
    - v₃(p) corresponds to the smallest eigenvalue (smoothed estimate of the surface normal)
 
+<figure>
+    <img src="https://github.com/user-attachments/assets/197bfa46-f4bd-4fca-b10b-6413708aca9e" width="400" alt="Figure 8: Coordinate frame with hand superimposed" />
+    <figcaption>
+        <strong>Figure 8:</strong> Coordinate frame of F(p) with the hand superimposed at the origin. <sup>[1]</sup>
+    </figcaption>
+</figure>
+
    The frame F(p) is rotated by 180 degrees as needed to make v₃(p) point outward from the object surface.
 
 3. **Local grid search:** In the reference frame of each sample, perform a grid search over a two-dimensional grid G = Y × Φ, where Y and Φ are discretized sets of values along the y-axis and about the z-axis in the F(p) reference frame.
@@ -66,22 +66,15 @@ Assuming a noisy point cloud, neither condition is strictly necessary or suffici
 
 ### Step 4: Encode Each Candidate
 
-<figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_Encode_Candidates.png" width="400" alt="Figure 9: Encoding grasp candidates into three orthogonal 2D views" />
-    <figcaption>
-        <strong>Figure 9:</strong> Encoding grasp candidates – the volume between the gripper fingers is projected into three orthogonal 2D views. <sup>[1]</sup>
-    </figcaption>
-</figure>
-
 Each grasp candidate is converted into an image-like representation suitable for input to a convolutional neural network. The volume between the gripper fingers is analyzed, distinguishing between occupied space (object surfaces) and unobserved space (occluded regions). This 3D volume is then projected into three orthogonal 2D views (see **Figure 9**):
 - Projection along the x-axis
 - Projection along the y-axis
 - Projection along the z-axis
 
 <figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_Input_channel.png" width="400" alt="Figure 10: Input channel representation" />
+    <img src="https://github.com/user-attachments/assets/9c4a693a-24cf-49e0-b2fd-7e9db42bc8ca" width="400" alt="Figure 9: Encoding grasp candidates into three orthogonal 2D views" />
     <figcaption>
-        <strong>Figure 10:</strong> Input channel representation. <sup>[1]</sup>
+        <strong>Figure 9:</strong> Encoding grasp candidates – the volume between the gripper fingers is projected into three orthogonal 2D views. <sup>[1]</sup>
     </figcaption>
 </figure>
 
@@ -89,6 +82,12 @@ For each projection, five channels of information are extracted (see **Figure 10
 - **Occupied surface (Io):** Heightmap of points in contact with the object (1 channel)
 - **Unobserved space (Iu):** Regions occluded from the sensor view (1 channel)
 - **Surface normals (In):** Orientation of object surfaces (3 channels)
+<figure>
+    <img src="https://github.com/user-attachments/assets/2db11d96-fb7b-4e36-b867-137eea44a73b" width="400" alt="Figure 10: Input channel representation" />
+    <figcaption>
+        <strong>Figure 10:</strong> Input channel representation. <sup>[1]</sup>
+    </figcaption>
+</figure>
 
 This results in a **15-channel input (3 projections × 5 channels)**. Alternatively, a faster **3-channel** input using only surface normals from a single projection can be used for time-sensitive applications.
 
@@ -103,17 +102,17 @@ The network is trained on a real dataset (BigBird), which pairs real point cloud
 
 ### Step 6: Evaluation Metric for Classifier
 
+Instead of using standard classification accuracy, GPD uses Recall at High Precision (RAHP) as the evaluation metric. This is because accuracy alone can be misleading in grasp detection. False positives are particularly dangerous – a single bad grasp can cause the entire system to fail.
+
+The RAHP metric is achieved by adjusting the classifier acceptance threshold. By setting a very high precision threshold (e.g., 99%), the number of false positives is minimized, even if recall (the proportion of true positives found) decreases. Since thousands of grasp candidates are generated, even a low recall yields many viable grasps (see **Figure 11**).
+
 <figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_Precision_recall.png" width="400" alt="Figure 11: Precision-recall diagram" />
+    <img src="https://github.com/user-attachments/assets/f4f0727f-269c-4088-944d-6c071cd172e7" width="400" alt="Figure 11: Precision-recall diagram" />
     <figcaption>
         <strong>Figure 11:</strong> Precision-recall diagram – precision measures how many retrieved items are relevant; recall measures how many relevant items are retrieved. 
         <a href="https://en.wikipedia.org/wiki/Precision_and_recall">Precision and recall</a>
     </figcaption>
 </figure>
-
-Instead of using standard classification accuracy, GPD uses Recall at High Precision (RAHP) as the evaluation metric. This is because accuracy alone can be misleading in grasp detection. False positives are particularly dangerous – a single bad grasp can cause the entire system to fail.
-
-The RAHP metric is achieved by adjusting the classifier acceptance threshold. By setting a very high precision threshold (e.g., 99%), the number of false positives is minimized, even if recall (the proportion of true positives found) decreases. Since thousands of grasp candidates are generated, even a low recall yields many viable grasps (see **Figure 11**).
 
 The overall grasp success rate is calculated as:
 
