@@ -2,8 +2,9 @@
 An RGB-D camera provides both color information and depth information from the environment. As illustrated in **Figure 2**, the camera system consists of two primary components: an RGB camera unit and a depth module. The RGB camera unit captures color information for each pixel in the scene. The depth module, which typically employs infrared (IR) projection and imaging, captures distance information by measuring how far each pixel is from the camera. The depth module includes an IR projector, an IR camera, and associated optics such as a taking lens and beam splitter, which work together to calculate depth values based on the time-of-flight or structured light principle.
 
 Once the camera has acquired both color and depth data, these two information streams are aligned and fused. For each pixel in the depth image, there is a corresponding color value from the RGB image. This combined data is then converted into a 3D point cloud representation, where every point in space is defined by its XYZ coordinates (derived from depth) and optionally its RGB color values (derived from the RGB camera). The field of view (FOV) and field of illumination (FOI) determine which parts of the scene are captured, with a practical near and far range limiting the effective sensing distance.
+
 <figure>
-    <img src="https://github.com/user-attachments/assets/0d31a4c9-bfda-445b-982e-c87786631f1c" width="400" alt="Figure 2: RGB-D camera architecture" />
+    <img src="https://github.com/user-attachments/assets/0d31a4c9-bfda-445b-982e-c87786631f1c" width="450" alt="Figure 2: RGB-D camera architecture" />
     <figcaption>
         <strong>Figure 2:</strong> RGB-D camera architecture showing the RGB camera unit and depth module. 
         <a href="https://www.researchgate.net/figure/Schematic-diagram-of-the-depth-video-camera13_fig2_220234154">researchgate</a>
@@ -14,9 +15,13 @@ Once the camera has acquired both color and depth data, these two information st
 
 ## Camera Configuration
 
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_camera_config.png" width="250" align="right" alt="Figure 3: Camera configurations" />
-
-**Figure 3:** Camera configuration [researchgate](https://www.researchgate.net/figure/a-Eye-in-hand-and-beye-to-hand_fig12_368635691)
+<figure>
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_camera_config.png" width="400" alt="Figure 3: Camera configurations" />
+    <figcaption>
+        <strong>Figure 3:</strong> Camera configuration 
+        <a href="https://www.researchgate.net/figure/a-Eye-in-hand-and-beye-to-hand_fig12_368635691">researchgate</a>
+    </figcaption>
+</figure>
 
 The placement of the RGB-D camera relative to the robot affects perception and grasp planning. Two primary configurations exist:
 
@@ -32,17 +37,23 @@ The camera is mounted at a fixed position in the workspace, separate from the ro
 
 ## Kinova Gen3 6DOF Arm
 
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm.png" width="300" align="right" alt="Figure 4: Kinova Gen3 6DOF arm" />
-
-**Figure 4:** Kinova Gen3 6DOF arm
+<figure>
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm.png" width="400" alt="Figure 4: Kinova Gen3 6DOF arm" />
+    <figcaption>
+        <strong>Figure 4:</strong> Kinova Gen3 6DOF arm
+    </figcaption>
+</figure>
 
 The Kinova Gen3 is a 6-DOF robotic manipulator used for autonomous pick-and-place operations, as shown in **Figure 4**. It consists of six joints that provide flexible movement and orientation in 3D space. Among these, joints 1, 4, and 6 are continuous rotational joints capable of rotating up to 360 degrees, while the remaining joints operate within limited angular ranges to provide controlled arm motion. A camera unit is mounted in the setup to capture RGB-D data and generate point clouds for object perception and grasp detection. At the end of the robotic arm, a parallel gripper is attached as the end-effector, which is responsible for grasping, lifting, and placing objects during task execution.
 
 ### Arm Workspace
 
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm_workspace.png" width="350" align="right" alt="Figure 5: Kinova Gen3 workspace" />
-
-**Figure 5:** Kinova Gen3 6DOF arm workspace [Kinova® Gen3 robot user guide]
+<figure>
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm_workspace.png" width="450" alt="Figure 5: Kinova Gen3 workspace" />
+    <figcaption>
+        <strong>Figure 5:</strong> Kinova Gen3 6DOF arm workspace [Kinova® Gen3 robot user guide]
+    </figcaption>
+</figure>
 
 The workspace of the Kinova Gen3 6-DOF robotic arm represents the total area that the end effector can reach during operation. As shown in **Figure 5**, the robot provides a maximum horizontal reach of approximately 891.8 mm, allowing it to access a large working area for grasping and manipulation tasks. The arm can rotate about its base, while the shoulder and elbow joints provide angular motion for positioning the end effector in different orientations. The workspace diagram also shows the joint motion range of approximately ±138.1°, which defines the reachable sweep area of the manipulator. Due to the combination of six revolute joints and multiple link lengths, the robot can achieve flexible and collision-free movements within its operational region. A large and dexterous workspace is essential for pick-and-place applications because it enables the robot to reach objects from different positions efficiently and accurately.
 
@@ -50,9 +61,13 @@ The workspace of the Kinova Gen3 6-DOF robotic arm represents the total area tha
 
 ## Kinematics and Inverse Kinematics
 
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_kinematics.png" width="300" align="right" alt="Figure 6: Forward and inverse kinematics" />
-
-**Figure 6:** Forward and inverse kinematics illustration [mathworks](https://www.mathworks.com/discovery/inverse-kinematics.html)
+<figure>
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_kinematics.png" width="400" alt="Figure 6: Forward and inverse kinematics" />
+    <figcaption>
+        <strong>Figure 6:</strong> Forward and inverse kinematics illustration 
+        <a href="https://www.mathworks.com/discovery/inverse-kinematics.html">mathworks</a>
+    </figcaption>
+</figure>
 
 Kinematics describes the relationship between a robot's joint values and its end-effector pose (position and orientation) in space. Two fundamental problems exist in robotic kinematics: forward kinematics and inverse kinematics (see **Figure 6**).
 
@@ -71,7 +86,6 @@ Inverse kinematics (IK) solves the opposite problem: given a desired end-effecto
 Motion planning is the process of generating a collision-free path from the robot's current configuration to a desired target pose. Even when a good grasp pose is detected and inverse kinematics confirms that the pose is reachable, the robot must still determine whether it can safely travel to that pose without colliding with obstacles, the environment, or itself.
 
 ### A Simple Example
-
 
 > [Click to play: Motion planning demonstration](https://github.com/user-attachments/assets/846764ea-11cd-42be-a5b4-52bb0c9d0328)
 
@@ -113,9 +127,12 @@ For more detailed information on MTC stages, containers, solvers, and implementa
 
 ### MoveIt OctoMap
 
-<img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_octomap.png" width="300" align="right" alt="Figure 7: Octomap from pointcloud" />
-
-**Figure 7:** Octomap from pointcloud
+<figure>
+    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_octomap.png" width="400" alt="Figure 7: Octomap from pointcloud" />
+    <figcaption>
+        <strong>Figure 7:</strong> Octomap from pointcloud
+    </figcaption>
+</figure>
 
 OctoMap is an octree-based framework for representing 3D occupancy information of the environment. Unlike dense point clouds, OctoMap uses a hierarchical data structure where large empty spaces are stored at coarse resolution, while areas containing obstacles are subdivided into finer voxels. This makes OctoMap memory-efficient and computationally practical for motion planning.
 
