@@ -14,15 +14,6 @@ Once the camera has acquired both color and depth data, these two information st
 ---
 
 ## Camera Configuration
-
-<figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_camera_config.png" width="400" alt="Figure 3: Camera configurations" />
-    <figcaption>
-        <strong>Figure 3:</strong> Camera configuration 
-        <a href="https://www.researchgate.net/figure/a-Eye-in-hand-and-beye-to-hand_fig12_368635691">researchgate</a>
-    </figcaption>
-</figure>
-
 The placement of the RGB-D camera relative to the robot affects perception and grasp planning. Two primary configurations exist:
 
 ### Eye-in-Hand
@@ -32,43 +23,37 @@ The camera is mounted on the robot's end-effector and moves with the gripper. Th
 ### Eye-to-Hand
 
 The camera is mounted at a fixed position in the workspace, separate from the robot arm. It provides a stable, global view of the entire scene. Coordinate transformation is simple and requires only a one-time calibration (see **Figure 3(b)**).
+<figure>
+    <img src="https://github.com/user-attachments/assets/eaea9820-13fa-4850-9184-17379fe2da64" width="400" alt="Figure 3: Camera configurations" />
+    <figcaption>
+        <strong>Figure 3:</strong> Camera configuration 
+        <a href="https://www.researchgate.net/figure/a-Eye-in-hand-and-beye-to-hand_fig12_368635691">researchgate</a>
+    </figcaption>
+</figure>
 
 ---
 
 ## Kinova Gen3 6DOF Arm
-
+The Kinova Gen3 is a 6-DOF robotic manipulator used for autonomous pick-and-place operations, as shown in **Figure 4**. It consists of six joints that provide flexible movement and orientation in 3D space. Among these, joints 1, 4, and 6 are continuous rotational joints capable of rotating up to 360 degrees, while the remaining joints operate within limited angular ranges to provide controlled arm motion. A camera unit is mounted in the setup to capture RGB-D data and generate point clouds for object perception and grasp detection. At the end of the robotic arm, a parallel gripper is attached as the end-effector, which is responsible for grasping, lifting, and placing objects during task execution.
 <figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm.png" width="400" alt="Figure 4: Kinova Gen3 6DOF arm" />
+    <img src="https://github.com/user-attachments/assets/e187d1a4-1a31-4873-b424-1af0f7b2efe1" width="400" alt="Figure 4: Kinova Gen3 6DOF arm" />
     <figcaption>
         <strong>Figure 4:</strong> Kinova Gen3 6DOF arm
     </figcaption>
 </figure>
 
-The Kinova Gen3 is a 6-DOF robotic manipulator used for autonomous pick-and-place operations, as shown in **Figure 4**. It consists of six joints that provide flexible movement and orientation in 3D space. Among these, joints 1, 4, and 6 are continuous rotational joints capable of rotating up to 360 degrees, while the remaining joints operate within limited angular ranges to provide controlled arm motion. A camera unit is mounted in the setup to capture RGB-D data and generate point clouds for object perception and grasp detection. At the end of the robotic arm, a parallel gripper is attached as the end-effector, which is responsible for grasping, lifting, and placing objects during task execution.
-
 ### Arm Workspace
-
+The workspace of the Kinova Gen3 6-DOF robotic arm represents the total area that the end effector can reach during operation. As shown in **Figure 5**, the robot provides a maximum horizontal reach of approximately 891.8 mm, allowing it to access a large working area for grasping and manipulation tasks. The arm can rotate about its base, while the shoulder and elbow joints provide angular motion for positioning the end effector in different orientations. The workspace diagram also shows the joint motion range of approximately ±138.1°, which defines the reachable sweep area of the manipulator. Due to the combination of six revolute joints and multiple link lengths, the robot can achieve flexible and collision-free movements within its operational region. A large and dexterous workspace is essential for pick-and-place applications because it enables the robot to reach objects from different positions efficiently and accurately.
 <figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_arm_workspace.png" width="450" alt="Figure 5: Kinova Gen3 workspace" />
+    <img src="https://github.com/user-attachments/assets/51cfe750-837a-4dde-bdbc-f286bab2807e" width="450" alt="Figure 5: Kinova Gen3 workspace" />
     <figcaption>
         <strong>Figure 5:</strong> Kinova Gen3 6DOF arm workspace [Kinova® Gen3 robot user guide]
     </figcaption>
 </figure>
 
-The workspace of the Kinova Gen3 6-DOF robotic arm represents the total area that the end effector can reach during operation. As shown in **Figure 5**, the robot provides a maximum horizontal reach of approximately 891.8 mm, allowing it to access a large working area for grasping and manipulation tasks. The arm can rotate about its base, while the shoulder and elbow joints provide angular motion for positioning the end effector in different orientations. The workspace diagram also shows the joint motion range of approximately ±138.1°, which defines the reachable sweep area of the manipulator. Due to the combination of six revolute joints and multiple link lengths, the robot can achieve flexible and collision-free movements within its operational region. A large and dexterous workspace is essential for pick-and-place applications because it enables the robot to reach objects from different positions efficiently and accurately.
-
 ---
 
 ## Kinematics and Inverse Kinematics
-
-<figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_kinematics.png" width="400" alt="Figure 6: Forward and inverse kinematics" />
-    <figcaption>
-        <strong>Figure 6:</strong> Forward and inverse kinematics illustration 
-        <a href="https://www.mathworks.com/discovery/inverse-kinematics.html">mathworks</a>
-    </figcaption>
-</figure>
-
 Kinematics describes the relationship between a robot's joint values and its end-effector pose (position and orientation) in space. Two fundamental problems exist in robotic kinematics: forward kinematics and inverse kinematics (see **Figure 6**).
 
 ### Forward Kinematics
@@ -78,6 +63,14 @@ Forward kinematics computes the end-effector pose given a set of joint angles. F
 ### Inverse Kinematics
 
 Inverse kinematics (IK) solves the opposite problem: given a desired end-effector pose, *what joint angles are required to achieve it?* Unlike forward kinematics, the inverse kinematics solution may have zero, one, or multiple solutions depending on the robot's configuration and the target pose.
+
+<figure>
+    <img src="https://github.com/user-attachments/assets/5970877a-d48f-4ab9-aa47-063535d423ac" width="400" alt="Figure 6: Forward and inverse kinematics" />
+    <figcaption>
+        <strong>Figure 6:</strong> Forward and inverse kinematics illustration 
+        <a href="https://www.mathworks.com/discovery/inverse-kinematics.html">mathworks</a>
+    </figcaption>
+</figure>
 
 ---
 
