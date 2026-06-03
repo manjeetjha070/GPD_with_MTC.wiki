@@ -4,7 +4,15 @@ Robotic grasping systems relied heavily on analytical models, predefined object 
 
 A typical pick-and-place system is shown in ('''Figure 1'''). Here, a robotic arm equipped with an onboard RGB camera operates over a tray containing multiple identical objects. Because the objects are known a priori and all instances share the same geometry, the system can rely on predefined grasp poses or template-based detection. The robot's task is simply to locate any instance of the known object, execute a precomputed grasp, and transport it to a desired placement location. This approach works efficiently for repetitive industrial workflows where object identity and geometry are fully known.
 
-[[Datei:RRS (ws 2025_26) object_handeling.png|thumb|'''Figure 1:''' Conventional pick-and-place setup with known identical objects. [https://www.cambrianrobotics.ai/product cambrianrobotics]]]
+
+<figure>
+    <img src="https://github.com/user-attachments/assets/d52d2d51-9537-42c6-8f57-7875f09c440a" alt="Conventional pick-and-place setup" width="450">
+    <figcaption>
+        <strong>Figure 1:</strong> Conventional pick-and-place setup with known identical objects.
+        <a href="https://www.cambrianrobotics.ai/product">cambrianrobotics</a>
+    </figcaption>
+</figure>
+
 
 In contrast, this project addresses the more general scenario where the robot has no prior knowledge of the objects it must manipulate. The robot is not required to identify what an object is, only where and how to grasp it such that the grasp is both geometrically stable and kinematically feasible. Rather than relying on object recognition, the proposed system perceives the scene using an RGB-D camera, directly generates grasp candidates from point cloud data, and evaluates their kinematic feasibility before execution.
 
