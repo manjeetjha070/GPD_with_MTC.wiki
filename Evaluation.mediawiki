@@ -1,0 +1,107 @@
+The system was evaluated using a benchmark task with multiple objects of varying shapes and orientations. The evaluation focused on grasp detection quality, IK success rate, motion planning success, and overall pick-and-place execution reliability. Both the 15-channel and 3-channel versions of GPD were tested and compared.
+
+=== Experimental Setup ===
+
+The experimental setup consisted of:
+
+* '''RGB-D camera''' mounted in an eye-in-hand configuration (on the robot wrist)
+* '''Robotic manipulator''' with a parallel jaw gripper
+* '''ROS2-based control framework''' with MoveIt2
+* '''GPD''' for grasp detection (both 15-channel and 3-channel versions)
+* '''MoveIt2 and MTC''' for motion planning and task execution
+
+=== Object Set ===
+[[File:RRS (ws 2025 26) object handeling_Object_set.png|thumb|center|500px|'''Figure 17:''' Object set used for evaluation.]]
+The object set used for evaluation consisted of eight household and test objects with different shapes, sizes, and materials. These objects were selected to represent a diverse range of graspable geometries, including cuboid blocks, a pyramid, a lucky cat figurine, a controller, a stapler, and a paper punch as shown in '''Figure 17'''.
+
+=== Benchmark Task ===
+
+The dense clutter benchmark task, adapted from ten Pas et al. (2017) <ref name="tenpas2017"/>, was used to evaluate system performance. The procedure was as follows:
+
+# '''Randomly select 8 objects''' from the object set
+# '''Place objects on the table''' in a cluttered arrangement
+# '''Run grasp algorithm''' (excluding grasps whose inverse kinematics solution was not found)
+# '''Terminate''' once any of the following events occur:
+## No objects remain on the table
+## No grasp hypotheses were found after 3 attempts
+## The same failure occurs on the same object 3 times
+
+=== Results ===
+
+The experiment was conducted for '''5 rounds''' with 8 objects per round, resulting in 40 total objects processed for each configuration (15-channel and 3-channel). The results are summarized in '''Table 1'''.
+
+{| class="wikitable" style="margin-left: auto; margin-right: auto; text-align: center;"
+|+ '''Table 1:''' Comparison of 15-channel and 3-channel GPD performance.
+|-
+! Metric !! 15-Channel !! 3-Channel
+|-
+| Num Objects || 40 || 40
+|-
+| Num Grasp Attempts || 42 || 45
+|-
+| Num Grasp Successes || 40 || 40
+|-
+| % Grasps Successful || 95% || 88%
+|-
+| % Objects Removed || 100% || 100%
+|-
+| Average Time || Approx. 5 sec || Approx. 25 sec
+|}
+
+'''Videos:''' Demonstration of pick-and-place execution using '''Video 3(a)''' 15-channel GPD and '''Video 3(b)''' 3-channel GPD.
+<gallery widths="400" heights="300" perrow="2">
+File:RRS (ws 2025 26) object handeling_MTC_15channel.mp4|'''Video 3(a):''' 15-channel GPD pick-and-place execution.
+File:RRS (ws 2025 26) object handeling_MTC_3channel.mp4|'''Video 3(b):''' 3-channel GPD pick-and-place execution.
+</gallery>
+
+=== Discussion of Results ===
+
+==== Success Rate ====
+
+The 15-channel configuration achieved a '''95% grasp success rate''', significantly higher than the 88% achieved by the 3-channel configuration. This confirms that the additional channels (occupied surface, unobserved space, and surface normals from three projections) provide richer geometric information to the CNN, leading to more accurate grasp classification.
+
+Despite the lower success rate, both configurations achieved '''100% object removal''' – all 40 objects were eventually cleared from the table. The 3-channel configuration required more grasp attempts (45 vs. 42) due to its lower precision.
+
+==== Processing Time ====
+
+The 15-channel configuration processed each scene in approximately '''5 seconds''', while the 3-channel configuration required approximately '''25 seconds'''. This counter-intuitive result (3-channel being slower) was due to '''partial point clouds''' in the 3-channel experiments. The 3-channel version, being less accurate, required multiple re-sensing attempts when grasps failed, and the grasp detection process was prolonged by the need of point cloud acquisition in xy plane to get surface normal vectors.
+
+==== Failure Analysis ====
+
+Specific failures observed during evaluation included:
+
+* '''Lucky Cat:''' Failed to be picked 3 times in the 3-channel configuration and 2 times in the 15-channel configuration. The primary reason was '''noise in the point cloud''' and '''partial point cloud''' data, particularly around the cat's head and base, which caused incorrect grasp candidate generation.
+
+* '''White Block and Paper Punch:''' Each failed once in the 3-channel configuration due to '''noise and partial point clouds'''. These objects have smooth, feature-poor surfaces that are challenging for the 3-channel encoder to represent accurately.
+
+== Drawback of Partial Point Cloud ==
+[[File:RRS (ws 2025 26) object handeling_Drawback_partial_pointclouds.mp4|thumb|'''Video 4:'''  Drawback of partial point cloud – a large wooden block is partially observed, causing point clouds to represent it as smaller and graspable, leading to a failed grasp attempt. ]]
+A limitation was observed with partial point clouds. In one test scenario, a '''large wooden block''' was placed in the workspace. However, due to the camera's limited field of view and the eye-in-hand configuration, only a '''partial point cloud''' of the block was captured. The sensor could only see a portion of the object, while the rest remained unobserved.
+
+Because point clouds represents only the observed geometry, it caused the system to misinterpret the large wooden block as a '''smaller, graspable object'''. Based on this incorrect representation, GPD generated grasp candidates and the robot attempted to grasp the block. Naturally, the grasp failed because the actual object was too large to fit between the gripper fingers.
+
+This drawback is illustrated in the accompanying '''video'''.
+== Obstacle Avoidance Using OctoMap ==
+[[File:RRS (ws 2025 26) object handeling_Obstacle_Avoidance.mp4|thumb|'''Video 4:'''  Obstacle avoidance using OctoMap – a new obstacle is dynamically placed in the robot's path, and the robot stops execution to avoid collision. ]]
+OctoMap was integrated into the MoveIt2 planning scene to enable collision-free motion planning. A demonstration was conducted to evaluate dynamic obstacle avoidance behavior. Initially, the robot perceived the scene, planned a collision-free trajectory to a target grasp pose, and began execution. While the robot was moving along the planned path, a new obstacle was '''dynamically placed''' in its trajectory. The OctoMap, which continuously updates with new sensor data, detected the newly introduced obstacle in the planning scene. As a result, MoveIt2 immediately '''stopped the execution''' to prevent collision. This behavior confirms that the OctoMap-based collision checking works effectively even during real-time execution.
+== References ==
+<references>
+<ref name="tenpas2017">{{Cite journal
+ | last1 = Ten Pas
+ | first1 = Andreas
+ | last2 = Gualtieri
+ | first2 = Marcus
+ | last3 = Saenko
+ | first3 = Kate
+ | last4 = Platt
+ | first4 = Robert
+ | title = Grasp Pose Detection in Point Clouds
+ | journal = The International Journal of Robotics Research
+ | volume = 36
+ | number = 13-14
+ | pages = 1455–1473
+ | year = 2017
+ | doi = 10.1177/0278364917735594
+ | publisher = SAGE Publications Ltd STM
+}}</ref>
+</references>
