@@ -117,13 +117,6 @@ For more detailed information on MTC stages, containers, solvers, and implementa
 
 ### MoveIt OctoMap
 
-<figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_octomap.png" width="400" alt="Figure 7: Octomap from pointcloud" />
-    <figcaption>
-        <strong>Figure 7:</strong> Octomap from pointcloud
-    </figcaption>
-</figure>
-
 OctoMap is an octree-based framework for representing 3D occupancy information of the environment. Unlike dense point clouds, OctoMap uses a hierarchical data structure where large empty spaces are stored at coarse resolution, while areas containing obstacles are subdivided into finer voxels. This makes OctoMap memory-efficient and computationally practical for motion planning.
 
 In MoveIt2, OctoMap is integrated through the Occupancy Map Monitor, which builds and maintains a 3D representation of the environment using sensor data such as point clouds or depth images (see **Figure 7**). This occupancy map is passed directly to the collision checking library, enabling the robot to avoid obstacles during motion planning.
@@ -140,3 +133,10 @@ In MoveIt2, OctoMap is integrated through the Occupancy Map Monitor, which build
 2. **Dynamic scene representation:** Continuously updating the planning scene as new point cloud data arrives from the eye-in-hand camera
 
 All MoveIt Task Constructor stages (approach, grasp, lift, place, retreat) reference the OctoMap during motion planning to generate collision-free trajectories.
+
+<figure>
+    <img src="https://github.com/user-attachments/assets/16937b72-2a00-4fba-8f1a-048af273ac91" width="400" alt="Figure 7: Octomap from pointcloud" />
+    <figcaption>
+        <strong>Figure 7:</strong> Octomap from pointcloud
+    </figcaption>
+</figure>
