@@ -98,13 +98,6 @@ MoveIt2 is the ROS2-based version of the MoveIt motion planning framework. It pr
 - **Environment representation:** Maintaining a planning scene that includes obstacles, collision objects, and the robot's kinematic model.
 
 ### MoveIt Task Constructor (MTC)
-
-**Video 2:** MoveIt Task Constructor pick-and-place execution.
-
-[![MTC pick-and-place demo](https://img.youtube.com/vi/PLACEHOLDER/0.jpg)](https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_MTC_Task.mp4)
-
-*Click to play video*
-
 MoveIt Task Constructor is a task-level planning framework built on top of MoveIt2. While MoveIt2 handles individual motion planning queries, MTC addresses the challenge of sequencing multiple manipulation actions into a complete task.
 
 MTC divides a complex robotic task (see **Video 2**) into smaller, manageable stages. For a pick-and-place operation, typical stages include:
@@ -117,6 +110,10 @@ MTC divides a complex robotic task (see **Video 2**) into smaller, manageable st
 Each stage can be planned independently, allowing flexible and modular task construction. MTC also supports collision checking, grasp evaluation, and solution ranking across different stage combinations.
 
 For more detailed information on MTC stages, containers, solvers, and implementation, the official documentation provides comprehensive resources. Available at: [MoveIt Task Constructor](https://moveit.picknik.ai/main/doc/concepts/moveit_task_constructor/moveit_task_constructor.html)
+
+[![MTC pick-and-place demo](https://img.youtube.com/vi/PLACEHOLDER/0.jpg)](https://github.com/user-attachments/assets/096006e7-8578-4788-ac50-bd5d52b4816f)
+
+**Video 2:** MoveIt Task Constructor pick-and-place execution.
 
 ### MoveIt OctoMap
 
