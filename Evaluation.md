@@ -1,10 +1,8 @@
-## Evaluation
-
 The system was evaluated using a benchmark task with multiple objects of varying shapes and orientations. The evaluation focused on grasp detection quality, IK success rate, motion planning success, and overall pick-and-place execution reliability. Both the 15-channel and 3-channel versions of GPD were tested and compared.
 
 ---
 
-### Experimental Setup
+## Experimental Setup
 
 The experimental setup consisted of:
 
@@ -18,14 +16,14 @@ The experimental setup consisted of:
 
 ### Object Set
 
+The object set used for evaluation consisted of eight household and test objects with different shapes, sizes, and materials. These objects were selected to represent a diverse range of graspable geometries, including cuboid blocks, a pyramid, a lucky cat figurine, a controller, a stapler, and a paper punch as shown in <strong>Figure 17</strong>.
+
 <figure>
-    <img src="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki-images/RRS%20(ws%202025_26)%20object_handeling_Object_set.png" width="500" alt="Figure 17: Object set used for evaluation" />
+    <img src="https://github.com/user-attachments/assets/a2f95f5f-6b4c-4aba-9981-ae3a0dfbd1a3" width="500" alt="Figure 17: Object set used for evaluation" />
     <figcaption align="center">
         <strong>Figure 17:</strong> Object set used for evaluation.
     </figcaption>
 </figure>
-
-The object set used for evaluation consisted of eight household and test objects with different shapes, sizes, and materials. These objects were selected to represent a diverse range of graspable geometries, including cuboid blocks, a pyramid, a lucky cat figurine, a controller, a stapler, and a paper punch as shown in <strong>Figure 17</strong>.
 
 ---
 
@@ -48,7 +46,7 @@ The dense clutter benchmark task, adapted from Ten Pas et al. (2017) [1], was us
 
 ---
 
-### Results
+## Results
 
 The experiment was conducted for <strong>5 rounds</strong> with 8 objects per round, resulting in 40 total objects processed for each configuration (15-channel and 3-channel). The results are summarized in <strong>Table 1</strong>.
 
@@ -101,27 +99,17 @@ The experiment was conducted for <strong>5 rounds</strong> with 8 objects per ro
 
 <h4>Video 3(a): 15-channel GPD pick-and-place execution</h4>
 
-<figure>
-    <video src="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_MTC_15channel.mp4" controls width="500"></video>
-    <figcaption>
-        <strong>Video 3(a):</strong> 15-channel GPD pick-and-place execution.
-    </figcaption>
-</figure>
+https://github.com/user-attachments/assets/a4a6d89f-f01d-4d02-a35b-b7ff403373b8
 
 ---
 
 <h4>Video 3(b): 3-channel GPD pick-and-place execution</h4>
 
-<figure>
-    <video src="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_MTC_3channel.mp4" controls width="500"></video>
-    <figcaption>
-        <strong>Video 3(b):</strong> 3-channel GPD pick-and-place execution.
-    </figcaption>
-</figure>
+https://github.com/user-attachments/assets/c4bb91ff-e395-412b-977b-99cf31757f89
 
 ---
 
-### Discussion of Results
+## Discussion of Results
 
 <h4>Success Rate</h4>
 
@@ -146,31 +134,26 @@ Specific failures observed during evaluation included:
 
 ## Drawback of Partial Point Cloud
 
-<figure>
-    <video src="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_Drawback_partial_pointclouds.mp4" controls width="500"></video>
-    <figcaption>
-        <strong>Video 4:</strong> Drawback of partial point cloud – a large wooden block is partially observed, causing point clouds to represent it as smaller and graspable, leading to a failed grasp attempt.
-    </figcaption>
-</figure>
-
 A limitation was observed with partial point clouds. In one test scenario, a <strong>large wooden block</strong> was placed in the workspace. However, due to the camera's limited field of view and the eye-in-hand configuration, only a <strong>partial point cloud</strong> of the block was captured. The sensor could only see a portion of the object, while the rest remained unobserved.
 
 Because point clouds represent only the observed geometry, it caused the system to misinterpret the large wooden block as a <strong>smaller, graspable object</strong>. Based on this incorrect representation, GPD generated grasp candidates and the robot attempted to grasp the block. Naturally, the grasp failed because the actual object was too large to fit between the gripper fingers.
 
 This drawback is illustrated in the accompanying <strong>Video 4</strong>.
 
+
+https://github.com/user-attachments/assets/f814f9d7-8338-43d8-afd2-4e52d6a5213c
+
+Video 4: Drawback of partial point cloud – a large wooden block is partially observed, causing point clouds to represent it as smaller and graspable, leading to a failed grasp attempt.
+
 ---
 
 ## Obstacle Avoidance Using OctoMap
 
-<figure>
-    <video src="https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/wiki/videos/RRS%20(ws%202025_26)%20object_handeling_Obstacle_Avoidance.mp4" controls width="500"></video>
-    <figcaption>
-        <strong>Video 5:</strong> Obstacle avoidance using OctoMap – a new obstacle is dynamically placed in the robot's path, and the robot stops execution to avoid collision.
-    </figcaption>
-</figure>
+OctoMap was integrated into the MoveIt2 planning scene to enable collision-free motion planning. A demonstration was conducted to evaluate dynamic obstacle avoidance behavior. Initially, the robot perceived the scene, planned a collision-free trajectory to a target grasp pose, and began execution. While the robot was moving along the planned path, a new obstacle was <strong>dynamically placed</strong> in its trajectory. The OctoMap, which continuously updates with new sensor data, detected the newly introduced obstacle in the planning scene. As a result, MoveIt2 immediately <strong>stopped the execution</strong> to prevent collision <strong>Video 5</strong> . This behavior confirms that the OctoMap-based collision checking works effectively even during real-time execution.
 
-OctoMap was integrated into the MoveIt2 planning scene to enable collision-free motion planning. A demonstration was conducted to evaluate dynamic obstacle avoidance behavior. Initially, the robot perceived the scene, planned a collision-free trajectory to a target grasp pose, and began execution. While the robot was moving along the planned path, a new obstacle was <strong>dynamically placed</strong> in its trajectory. The OctoMap, which continuously updates with new sensor data, detected the newly introduced obstacle in the planning scene. As a result, MoveIt2 immediately <strong>stopped the execution</strong> to prevent collision. This behavior confirms that the OctoMap-based collision checking works effectively even during real-time execution.
+https://github.com/user-attachments/assets/5c4f70e3-952e-4f1b-b102-9d8311c21e98
+
+Video 5: Obstacle avoidance using OctoMap – a new obstacle is dynamically placed in the robot's path, and the robot stops execution to avoid collision.
 
 ---
 
