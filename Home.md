@@ -15,4 +15,4 @@
 * [MoveIt 2 Documentation](https://moveit.picknik.ai/main/index.html)
 
 # Print version
-[RRS (WS 2025-26)_Object Handling_Print Version - GETLab Wiki.pdf](https://github.com/user-attachments/files/28873288/RRS.WS.2025-26._Object.Handling_Print.Version.-.GETLab.Wiki.pdf)
+[Integrating Grasp Pose Detection with Motion Planning for Pick-and-Place Applications](https://github.com/user-attachments/files/28873288/RRS.WS.2025-26._Object.Handling_Print.Version.-.GETLab.Wiki.pdf)
