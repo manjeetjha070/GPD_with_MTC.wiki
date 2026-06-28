@@ -1,110 +1,166 @@
-## Implementation
+# Pick-and-Place Pipeline Implementation
 
-The implementation was developed using ROS2, MoveIt2, and GPD. The overall system architecture, shown in **Figure 12**, consists of three main components: an RGB-D camera for perception, GPD for grasp detection, and an MTC node for task planning and execution. A score function is responsible for re-ordering the detected grasps so that the most promising candidates are attempted first.
+The implementation of the pick-and-place pipeline was developed using ROS2, MoveIt2, and GPD. The overall system architecture consists of three main components: an RGB-D camera for perception, GPD for grasp detection, and an MTC node for task planning and execution. A score function is responsible for re-ordering the detected grasps so that the most promising candidates are attempted first. The implementation steps are as follows:
 
-<figure>
-    <img src="https://github.com/user-attachments/assets/6ee84a87-d475-4262-bc44-4b9dc6856973" width="500" alt="Figure 12: System overview" />
-    <figcaption align="center">
-        <strong>Figure 12:</strong> System overview
-    </figcaption>
-</figure>
+1. The GPD package was ported from ROS1 to ROS2, as ROS1 is no longer in active use. A trigger service was added to activate grasp detection on demand instead of running continuously.
+2. A combined score function was introduced to rescore the grasp candidates based on task-specific heuristics, prioritizing grasps that are both geometrically stable and kinematically feasible.
+3. An MTC node was implemented to receive the grasps and execute a pick-and-place task. For each grasp, a virtual collision object representing the target object is added to the MoveIt planning scene. The planning scene is created before execution and updated throughout the task.
+4. OctoMap was enabled in MoveIt2 for collision checking and obstacle avoidance during trajectory execution. The occupancy map is built from the point cloud data and continuously updated as the robot moves.
 
 ---
 
-### ROS2 Conversion of GPD
+# ROS2 Conversion of GPD
 
-The GPD package provides pre-trained models with weight files for both the 15-channel and 3-channel grasp detector. The original implementation includes a ROS1 wrapper that subscribes to a point cloud topic and publishes detected grasps continuously, as shown in **Figure 13**.
+The GPD package provides pre-trained models with weight files for both the 15-channel and 3-channel grasp detector. The original implementation includes a ROS1 wrapper that subscribes to a point cloud topic and publishes detected grasps continuously, as shown in **Figure 12**.
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/d8f5683d-d9f4-4c42-9683-fdcb297e7f68" width="400" alt="Figure 13: ROS1 wrapper architecture" />
+    <img src="https://github.com/user-attachments/assets/d8f5683d-d9f4-4c42-9683-fdcb297e7f68" width="400" alt="Figure 12: ROS1 wrapper architecture" />
     <figcaption>
-        <strong>Figure 13:</strong> ROS1 wrapper architecture.
+        <strong>Figure 12:</strong> ROS1 wrapper architecture.
     </figcaption>
 </figure>
 
-However, ROS1 is now considered outdated, and ROS2 has become the standard for robotic development. The primary issue with the original ROS1 wrapper is that it continuously detects and publishes grasps in an endless loop, which is inefficient and unnecessary for a pick-and-place task where grasp detection is only needed on demand.
+However, ROS1 is now no longer in use, and ROS2 has become the standard for robotic development. The primary issue with the original ROS1 wrapper is that it continuously detects and publishes grasps in an endless loop, which is inefficient and unnecessary for a pick-and-place task where grasp detection is only needed on demand.
 
-To address this, the first step of this project was to port the GPD package from ROS1 to ROS2. A ROS2 wrapper was created around GPD to handle communication within the ROS2 ecosystem. In addition to the porting effort, a **trigger service** was added to the wrapper. This service allows the system to activate grasp detection only when needed, rather than running continuously. When the trigger service is called, the GPD node processes the most recent point cloud and returns the detected grasp poses, as illustrated in **Figure 14**.
+To address this, the first step of this project was to port the GPD package from ROS1 to ROS2. A ROS2 wrapper was created around GPD to handle communication within the ROS2 ecosystem. In addition, a **trigger service** was added to the wrapper. This service allows the system to activate grasp detection only when needed, rather than running continuously. When the trigger service is called, the GPD node processes the most recent point cloud and returns the detected grasp poses, as illustrated in **Figure 13**.
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/aecac174-f8de-4635-81e3-4a28fa025760" width="400" alt="Figure 14: ROS2 wrapper architecture" />
+    <img src="https://github.com/user-attachments/assets/aecac174-f8de-4635-81e3-4a28fa025760" width="400" alt="Figure 13: ROS2 wrapper architecture" />
     <figcaption>
-        <strong>Figure 14:</strong> ROS2 wrapper architecture.
+        <strong>Figure 13:</strong> ROS2 wrapper architecture.
     </figcaption>
 </figure>
 
 The ROS2 wrapper interface consists of three main elements:
 
-- **PointCloud input:** The wrapper subscribes to the point cloud topic from the RGB-D camera
-- **Trigger service:** A service used to trigger grasp detection on demand, preventing continuous processing
-- **Grasp output:** Detected grasp poses are published only after each trigger
+- **PointCloud input:** The wrapper subscribes to the point cloud topic from the RGB-D camera.
+- **Trigger service:** A service used to trigger grasp detection on demand, preventing continuous processing.
+- **Grasp output:** Detected grasp poses are published only after each trigger.
 
 ---
 
-### Score Function for Grasp Rescoring
+# Configuration of GPD
+
+GPD uses a configuration file to define the robot hand geometry, grasp descriptor parameters, and various algorithmic settings. For this project, the parameters were adapted to match the Kinova Gen3 robot arm with the Robotiq 2F-85 parallel gripper.
+
+The hand geometry parameters were set as follows:
+
+- **finger_width = 0.01 m:** The width of each gripper finger.
+- **hand_outer_diameter = 0.12 m:** The diameter of the hand (maximum aperture + 2 × finger width).
+- **hand_depth = 0.06 m:** The finger length from hand base to finger tip.
+- **hand_height = 0.08 m:** The height of the hand.
+- **init_bite = 0.03 m:** The minimum amount of object surface to be covered by the hand.
+
+These values correspond to the physical dimensions of the Robotiq 2F-85 gripper and ensure that the grasp candidates generated by GPD are geometrically consistent with the actual end-effector.
+
+The grasp descriptor parameters define the volume analyzed around each grasp candidate and the image representation used as input to the CNN:
+
+- **volume_width = 0.085 m:** Width of the cube inside the robot hand.
+- **volume_depth = 0.035 m:** Depth of the cube inside the robot hand.
+- **volume_height = 0.02 m:** Height of the cube inside the robot hand.
+- **image_size = 60:** Size of the input image (60 × 60 pixels).
+- **image_num_channels = 15:** Number of input channels (3 projections × 5 channels).
+
+The volume dimensions define the region between the gripper fingers that is analyzed for grasp quality. The 15-channel configuration provides richer geometric information through three orthogonal projections (x, y, z) and five channels per projection (occupied surface, unobserved space, and surface normals). A 3-channel alternative using only surface normals from a single projection is also available for time-sensitive applications; the corresponding weight file can be loaded by changing the `weights_file` path.
+
+---
+
+# Score Function for Grasp Rescoring
 
 A key problem observed during implementation was that not all grasp poses generated by GPD are reachable by the robot arm. Grasps with a top-down orientation typically have higher success rates, and objects located closer to the robot base are more likely to be grasped successfully than distant ones.
 
 To address this, a combined score function was introduced to rescore grasp candidates:
 
-`Score = w₁ · GPD + w₂ · Height + w₃ · TopDown + w₄ · Distance`
+```math
+\text{Score} = w_1 \cdot \text{GPD} + w_2 \cdot \text{Height} + w_3 \cdot \text{TopDown} + w_4 \cdot \text{Distance}
+```
 
 Where:
 
-- **GPD:** The CNN confidence score from GPD
-- **Height:** Prefers grasps on objects that are higher in the pile (easier to access)
-- **TopDown:** Favors approach directions from above, which generally have higher success rates
-- **Distance:** Prefers objects closer to the robot arm to reduce reachability issues
+- **GPD:** The CNN confidence score from GPD.
+- **Height:** Prefers grasps on objects that are higher in the pile (easier to access).
+- **TopDown:** Favors approach directions from above, which generally have higher success rates.
+- **Distance:** Prefers objects closer to the robot arm to reduce reachability issues.
 
-The weights `w₁, w₂, w₃, w₄` are tuned empirically. Grasps are resorted according to this combined score before being passed to the motion planning stage.
+The weights \(w_1, w_2, w_3, w_4\) are tuned empirically. Grasps are resorted according to this combined score before being passed to the motion planning stage.
 
 The combined scoring function significantly improved practical grasp selection. Without rescoring, the system would occasionally attempt grasps that were geometrically stable but kinematically impossible, leading to motion planning failures. After introducing the score function, the system prioritizes grasps that are both stable and reachable, reducing the number of failed planning attempts.
 
 ---
 
-### MTC Node
+# MTC Node
 
-The MTC node is the core execution component of the system. It receives the grasp and attempts to find a feasible pick-and-place plan for each grasp until a successful execution is achieved.
+The MTC node is the core execution component of the system. It receives the list of grasps from GPD, applies the combined score function to rescore them, and attempts to find a feasible pick-and-place plan for each grasp until a successful execution is achieved.
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/4420f5c4-60b2-4a3b-aa86-af8361217c99" width="500" alt="Figure 15: MTC node flowchart" />
+    <img src="https://github.com/user-attachments/assets/4420f5c4-60b2-4a3b-aa86-af8361217c99" width="500" alt="Figure 14: MTC node flowchart" />
     <figcaption align="center">
-        <strong>Figure 15:</strong> MTC node flowchart.
+        <strong>Figure 14:</strong> MTC node flowchart.
     </figcaption>
 </figure>
 
-As shown in **Figure 15**, the algorithm implemented in the MTC node proceeds as follows:
+As shown in **Figure 14**, the algorithm implemented in the MTC node proceeds as follows:
 
-1. **Grasp callback** – Receive the list of scored grasp from GPD candidates
-2. **Score function** – Rescores the grasp 
-3. **Iterate through N grasps** – For each grasp starting from i = 0:
-   - Create a virtual object in the planning scene with respect to the grasp pose
-   - Run the MTC pick-and-place task
-   - If a plan is found, execute the trajectory and terminate successfully
-4. **Terminate with failure** – If no plan is found for any of the N grasps
+1. **Grasp callback** – Receive the list of scored grasp candidates from GPD.
+2. **Score function** – Rescore the grasps.
+3. **Iterate through N grasps** – For each grasp starting from `i = 0`:
+   - Create a virtual object in the planning scene with respect to the grasp pose.
+   - Run the MTC pick-and-place task.
+   - If a plan is found, execute the trajectory and terminate successfully.
+4. **Terminate with failure** – If no plan is found for any of the `N` grasps.
 
 The pick-and-place task constructed by MTC includes the following stages:
 
-- Approach the object
-- Grasp the object
-- Lift the object
-- Move to place location
-- Release the object
-- Retreat and return home
+- Approach the object.
+- Grasp the object.
+- Lift the object.
+- Move to place location.
+- Release the object.
+- Retreat and return home.
 
-Each stage is planned independently using MoveIt2's motion planners. If any stage fails for the current grasp, the MTC node automatically moves to the next candidate in the sorted list.
+Each stage is planned using MoveIt2's motion planners. If any stage fails for the current grasp, the MTC node automatically moves to the next candidate in the sorted list.
+
+The MTC node exposes several tunable parameters that are declared using ROS2's parameter interface:
+
+- **velocity_scaling:** Scales the velocity of trajectory execution (default: `0.1`).
+- **acceleration_scaling:** Scales the acceleration of trajectory execution (default: `0.1`).
+- **w_gpd:** Weight for the GPD CNN confidence score (default: `1.0`).
+- **w_height:** Weight for the grasp height heuristic (default: `0.5`).
+- **w_top:** Weight for the top-down approach direction heuristic (default: `0.8`).
+- **w_dist:** Weight for the distance-to-robot heuristic (default: `0.3`).
+
+The velocity and acceleration scaling parameters are set to relatively low values (`0.1`) to ensure safe and smooth robot motion, reducing the risk of sudden movements that could damage the objects and environment during the experimental phase. These values can be increased when higher execution speed is desired.
+
+For the scoring function weights, the following heuristics were used:
+
+- **w_gpd (1.0):** The GPD confidence score is given the highest weight, as it is the primary indicator of grasp stability learned from the CNN training data.
+- **w_top (0.8):** Top-down approach directions are assigned a high weight because grasps from above have been observed to have higher success rates in tabletop scenarios.
+- **w_height (0.5):** Objects at the top of a pile are easier to access without colliding with other objects.
+- **w_dist (0.3):** Distance to the robot base is given the lowest weight because the Kinova Gen3 arm has a sufficiently large workspace to reach most tabletop positions.
+
+These parameters are declared in the MTC node using ROS2's parameter interface and can be modified through configuration files or the command line, allowing the system to be tuned for different environments or object sets without recompilation.
 
 ---
 
-### Planning Scene
+# Planning Scene
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/3707f39b-bf34-4207-a7d4-5fad0e9dda20" width="400" alt="Figure 16: Virtual object in planning scene" />
+    <img src="https://github.com/user-attachments/assets/3707f39b-bf34-4207-a7d4-5fad0e9dda20" width="400" alt="Figure 15: Virtual object in planning scene" />
     <figcaption>
-        <strong>Figure 16:</strong> Virtual object in planning scene.
+        <strong>Figure 15:</strong> Virtual object in planning scene.
     </figcaption>
 </figure>
 
-For each grasp candidate being evaluated, a virtual collision object representing the target object is added to the MoveIt planning scene. This object is created with respect to the grasp pose and allows the motion planner to generate collision-free trajectories that avoid the object during approach and lift, as shown in **Figure 16**.
+For each grasp candidate, MTC creates a pick-and-place task. GPD provides the 6-DOF end-effector pose for the grasp. From this pose, a virtual collision object representing the target object is added to the MoveIt planning scene as shown in **Figure 15**. This allows the motion planner to generate collision-free trajectories that avoid the object during approach and lift.
 
-After the object is successfully grasped, it is attached to the gripper in the planning scene so that it moves with the hand during transport to the place location.
+The placement location is hardcoded in the MTC node as a fixed offset relative to the object's detected position:
+
+- `0.5 m` to the left (negative y-direction in the robot base frame)
+- `0.1 m` above (positive z-direction in the robot base frame)
+
+This offset provides a consistent drop-off location for all objects. The placement offset is hardcoded directly in the MTC node source code and can be changed by modifying the corresponding values in the implementation and recompiling.
+
+For collision avoidance with environmental obstacles, OctoMap was enabled in MoveIt2. The occupancy map is built from the point cloud data provided by the RGB-D camera. This allows the motion planner to treat the table, surrounding objects, and any dynamically introduced obstacles as collision objects during trajectory generation.
+
+After the object is successfully grasped, it is attached to the gripper in the planning scene so that it moves with the hand during transport. Once the gripper opens and releases the object at the placement location, the object is detached from the gripper and remains in the planning scene as a static collision object.
+
