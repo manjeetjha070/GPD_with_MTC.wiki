@@ -11,14 +11,12 @@ The experimental setup consisted of:
 - **Camera:** Intel RealSense D415 RGB-D camera mounted in an eye-in-hand configuration (on the robot wrist)
 - **Control Framework:** ROS2 (Jazzy) with MoveIt2 for motion planning
 - **Grasp Detection:** GPD with pre-trained models (both 15-channel and 3-channel versions evaluated)
-- **Task Planning:** MoveIt Task Constructor (MTC) for pick-and-place task sequencing
-- **Collision Avoidance:** OctoMap enabed in the MoveIt planning scene
 
 ---
 
 ### Object Set
 
-The object set used for evaluation consisted of eight household and test objects with different shapes, sizes, and materials. These objects were selected to represent a diverse range of graspable geometries, including cuboid blocks, a pyramid, a lucky cat figurine, a controller, a stapler, and a paper punch as shown in <strong>Figure 17</strong>.
+The object set used for evaluation consisted of eight objects with different shapes, sizes, and materials. These objects were selected to represent a diverse range of graspable geometries, including cuboid blocks, a pyramid, a lucky cat figurine, a controller, a stapler, and a paper punch as shown in <strong>Figure 17</strong>.
 
 <figure>
     <img src="https://github.com/user-attachments/assets/a2f95f5f-6b4c-4aba-9981-ae3a0dfbd1a3" width="500" alt="Figure 17: Object set used for evaluation" />
@@ -34,8 +32,8 @@ The object set used for evaluation consisted of eight household and test objects
 The dense clutter benchmark task, adapted from Ten Pas et al. (2017) [1], was used to evaluate system performance. The procedure was as follows:
 
 <ol>
-    <li><strong>Randomly select 8 objects</strong> from the object set</li>
-    <li><strong>Place objects on the table</strong> in a cluttered arrangement</li>
+    <li><strong>All 8 objects objects</strong> from the object set</li>
+    <li><strong>Place objects on the table</strong> in a cluttered arrangement: objects are placed randomly within a defined area with no deliberate spacing between them, allowing them to touch or rest against one another./li>
     <li><strong>Run grasp algorithm</strong> (excluding grasps whose inverse kinematics solution was not found)</li>
     <li><strong>Terminate</strong> once any of the following events occur:
         <ul>
@@ -117,24 +115,26 @@ https://github.com/user-attachments/assets/c4bb91ff-e395-412b-977b-99cf31757f89
 
 The 15-channel configuration achieved a <strong>95% grasp success rate</strong>, significantly higher than the 88% achieved by the 3-channel configuration. This confirms that the additional channels (occupied surface, unobserved space, and surface normals from three projections) provide richer geometric information to the CNN, leading to more accurate grasp classification.
 
-Despite the lower success rate, both configurations achieved <strong>100% object removal</strong> – all 40 objects were eventually cleared from the table. The 3-channel configuration required more grasp attempts (45 vs. 42) due to its lower precision.
+Despite the lower success rate, both configurations achieved <strong>100% object removal</strong> – all 40 objects were eventually cleared from the table. The 3-channel configuration required more grasp attempts (45 vs. 42) due to its lower recall.
 
 <h4>Processing Time</h4>
 
-The 15-channel configuration processed each scene in approximately <strong>5 seconds</strong>, while the 3-channel configuration required approximately <strong>25 seconds</strong>. This counter-intuitive result (3-channel being slower) was due to <strong>partial point clouds</strong> in the 3-channel experiments. The 3-channel version, being less accurate, required multiple re-sensing attempts when grasps failed, and the grasp detection process was prolonged by the need of point cloud acquisition in xy plane to get surface normal vectors.
+The 15-channel configuration processed each scene in approximately <strong>5 seconds</strong>, while the 3-channel configuration required approximately <strong>25 seconds</strong>. The 15-channel configuration processed each scene in approximately 5 seconds, while the 3-channel configuration required approximately **25 seconds**. This counter-intuitive result (3-channel being slower) is due to the way the 3-channel descriptor is computed: it projects the point cloud onto the XY plane and then computes surface normals in the X, Y, and Z directions from this projection. In the presence of partial point clouds, fewer points are available in the XY plane, which increases the computation time for normal estimation and grasp candidate encoding.
 
+In contrast, when the camera orientation was adjusted in simulation to provide a more complete view of the objects, resulting in a higher density of points in the XY plane, the 3-channel configuration processed each scene in approximately **2–3 seconds**. This confirms that the increased processing time in the real-world experiments is caused by partial point clouds due to the eye-in-hand camera configuration, rather than the 3-channel descriptor itself being computationally more expensive
 <h4>Failure Analysis</h4>
 
 Specific failures observed during evaluation included:
 
 <ul>
     <li><strong>Lucky Cat:</strong> Failed to be picked 3 times in the 3-channel configuration and 2 times in the 15-channel configuration. The primary reason was <strong>noise in the point cloud</strong> and <strong>partial point cloud</strong> data, particularly around the cat's head and base, which caused incorrect grasp candidate generation.</li>
-    <li><strong>White Block and Paper Punch:</strong> Each failed once in the 3-channel configuration due to <strong>noise and partial point clouds</strong>. These objects have smooth, feature-poor surfaces that are challenging for the 3-channel encoder to represent accurately.</li>
+    <li><strong>White Block and Paper Punch:</strong> Each failed once in the 3-channel configuration due to <strong>noise and partial point clouds</strong>.
+</li>
 </ul>
 
 ---
 
-## Drawback of Partial Point Cloud
+## Limitation: Partial Point Cloud
 
 A limitation was observed with partial point clouds. In one test scenario, a <strong>large wooden block</strong> was placed in the workspace. However, due to the camera's limited field of view and the eye-in-hand configuration, only a <strong>partial point cloud</strong> of the block was captured. The sensor could only see a portion of the object, while the rest remained unobserved.
 
@@ -151,7 +151,7 @@ Video 4: Drawback of partial point cloud – a large wooden block is partially o
 
 ## Obstacle Avoidance Using OctoMap
 
-OctoMap was integrated into the MoveIt2 planning scene to enable collision-free motion planning. A demonstration was conducted to evaluate dynamic obstacle avoidance behavior. Initially, the robot perceived the scene, planned a collision-free trajectory to a target grasp pose, and began execution. While the robot was moving along the planned path, a new obstacle was <strong>dynamically placed</strong> in its trajectory. The OctoMap, which continuously updates with new sensor data, detected the newly introduced obstacle in the planning scene. As a result, MoveIt2 immediately <strong>stopped the execution</strong> to prevent collision <strong>Video 5</strong> . This behavior confirms that the OctoMap-based collision checking works effectively even during real-time execution.
+OctoMap was enabled in the MoveIt2 planning scene to enable collision-free motion planning. A demonstration was conducted to evaluate dynamic obstacle avoidance behavior. Initially, the robot perceived the scene, planned a collision-free trajectory to a target grasp pose, and began execution. While the robot was moving along the planned path, a new obstacle was <strong>dynamically placed</strong> in its trajectory. The OctoMap, which continuously updates with new sensor data, detected the newly introduced obstacle in the planning scene. As a result, MoveIt2 immediately <strong>stopped the execution</strong> to prevent collision <strong>Video 5</strong> . This behavior confirms that the OctoMap-based collision checking works effectively even during real-time execution.
 
 https://github.com/user-attachments/assets/5c4f70e3-952e-4f1b-b102-9d8311c21e98
 
