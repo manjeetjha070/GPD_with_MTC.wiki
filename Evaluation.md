@@ -6,11 +6,14 @@ The system was evaluated using a benchmark task with multiple objects of varying
 
 The experimental setup consisted of:
 
-- <strong>RGB-D camera</strong> mounted in an eye-in-hand configuration (on the robot wrist)
-- <strong>Robotic manipulator</strong> with a parallel jaw gripper
-- <strong>ROS2-based control framework</strong> with MoveIt2
-- <strong>GPD</strong> for grasp detection (both 15-channel and 3-channel versions)
-- <strong>MoveIt2 and MTC</strong> for motion planning and task execution
+- **Robot:** Kinova Gen3 6-DOF robotic arm
+- **End-effector:** Robotiq 2F-85 parallel gripper
+- **Camera:** Intel RealSense D415 RGB-D camera mounted in an eye-in-hand configuration (on the robot wrist)
+- **Control Framework:** ROS2 (Jazzy) with MoveIt2 for motion planning
+- **Grasp Detection:** GPD with pre-trained models (both 15-channel and 3-channel versions evaluated)
+- **Task Planning:** MoveIt Task Constructor (MTC) for pick-and-place task sequencing
+- **Collision Avoidance:** OctoMap integrated into the MoveIt planning scene
+- **Perception Pipeline:** Point cloud processing and grasp pose detection using GPD ROS2 wrapper with trigger service
 
 ---
 
