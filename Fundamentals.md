@@ -35,7 +35,7 @@ The camera is mounted at a fixed position in the workspace, separate from the ro
 ---
 
 ## Kinova Gen3 6DOF Arm
-The Kinova Gen3 is a 6-DOF robotic manipulator used for autonomous pick-and-place operations, as shown in **Figure 4**. It consists of six joints that provide flexible movement and orientation in 3D space. Among these, joints 1, 4, and 6 are continuous rotational joints capable of rotating up to 360 degrees, while the remaining joints operate within limited angular ranges to provide controlled arm motion. A camera unit is mounted in the setup to capture RGB-D data and generate point clouds for object perception and grasp detection. At the end of the robotic arm, a parallel gripper is attached as the end-effector, which is responsible for grasping, lifting, and placing objects during task execution.
+The Kinova Gen3 is a 6-DOF robotic manipulator used in this project for autonomous pick-and-place operations, as shown in **Figure 3**. While the arm is a versatile platform capable of supporting a wide range of manipulation tasks including assembly, inspection, and human-robot collaboration, the present work focuses specifically on tabletop object clearing. The arm consists of six revolute joints that provide flexible movement and orientation in 3D space; joints 1, 4, and 6 are continuous rotational joints capable of unlimited rotation, while joints 2, 3, and 5 operate within limited angular ranges to provide controlled arm motion. A camera unit is mounted in the setup to capture RGB-D data and generate point clouds for object perception and grasp detection. At the end of the robotic arm, a Robotiq 2F-85 parallel gripper is attached as the end-effector, responsible for grasping, lifting, and placing objects during task execution. The Robotiq 2F-85 is a two-finger adaptive gripper with an 85 mm maximum stroke, suitable for grasping a wide variety of objects.
 <figure>
     <img src="https://github.com/user-attachments/assets/e187d1a4-1a31-4873-b424-1af0f7b2efe1" width="400" alt="Figure 4: Kinova Gen3 6DOF arm" />
     <figcaption>
@@ -44,7 +44,7 @@ The Kinova Gen3 is a 6-DOF robotic manipulator used for autonomous pick-and-plac
 </figure>
 
 ### Arm Workspace
-The workspace of the Kinova Gen3 6-DOF robotic arm represents the total area that the end effector can reach during operation. As shown in **Figure 5**, the robot provides a maximum horizontal reach of approximately 891.8 mm, allowing it to access a large working area for grasping and manipulation tasks. The arm can rotate about its base, while the shoulder and elbow joints provide angular motion for positioning the end effector in different orientations. The workspace diagram also shows the joint motion range of approximately ±138.1°, which defines the reachable sweep area of the manipulator. Due to the combination of six revolute joints and multiple link lengths, the robot can achieve flexible and collision-free movements within its operational region. A large and dexterous workspace is essential for pick-and-place applications because it enables the robot to reach objects from different positions efficiently and accurately.
+The workspace of the Kinova Gen3 defines the reachable positions of the end effector. As shown in **Figure 4**, the maximum horizontal reach is approximately 891.8 mm. The arm rotates about its base, while the shoulder and elbow joints position the end effector in different orientations. The joint motion range of approximately ±138.1° defines the reachable sweep area. The combination of six revolute joints and multiple link lengths enables flexible movement within the operational region. A large workspace is essential for pick-and-place applications because it allows the robot to reach objects at different positions efficiently.
 <figure>
     <img src="https://github.com/user-attachments/assets/51cfe750-837a-4dde-bdbc-f286bab2807e" width="450" alt="Figure 5: Kinova Gen3 workspace" />
     <figcaption>
@@ -99,18 +99,26 @@ MoveIt2 is the ROS2-based version of the MoveIt motion planning framework. It pr
 - **Environment representation:** Maintaining a planning scene that includes obstacles, collision objects, and the robot's kinematic model.
 
 ### MoveIt Task Constructor (MTC)
-MoveIt Task Constructor is a task-level planning framework built on top of MoveIt2. While MoveIt2 handles individual motion planning queries, MTC addresses the challenge of sequencing multiple manipulation actions into a complete task.
+MoveIt Task Constructor (MTC) is a task-level planning framework built on top of MoveIt2. While MoveIt2 handles individual motion planning queries, MTC addresses the challenge of sequencing multiple manipulation actions into a complete task. Comprehensive documentation on MTC stages, containers, solvers, and implementation is available in the [MoveIt Task Constructor](https://moveit.picknik.ai/main/doc/concepts/moveit_task_constructor/moveit_task_constructor.html)
 
-MTC divides a complex robotic task (see **Video 2**) into smaller, manageable stages. For a pick-and-place operation, typical stages include:
+MTC divides a complex robotic task into smaller, manageable stages. For a pick-and-place operation, the following stages are used in this project
 
-- **Approach:** The end effector approaches the object.
-- **Grasp:** Closing the gripper to secure the object.
-- **Lift:** Raising the object after grasping.
-- **Retreat:** Moving the gripper away after releasing the object.
+- **Current State:** Initializes the task with the robot's current joint configuration.
+- **Open Gripper:** Opens the parallel gripper to prepare for approach.
+- **Approach:** Moves the end effector to a pre-grasp position near the target object.
+- **Generate Grasp Pose:** Generates candidate grasp poses around the object.
+- **Compute IK:** Verifies that the grasp pose is kinematically reachable.
+- **Close Gripper:** Closes the gripper to secure the object.
+- **Attach Object:** Attaches the grasped object to the gripper in the planning scene.
+- **Lift Object:** Raises the object clear of the table.
+- **Move to Place:** Transports the object to the desired placement location.
+- **Place Object:** Positions the object at the target location.
+- **Open Gripper:** Opens the gripper to release the object.
+- **Detach Object:** Detaches the object from the gripper in the planning scene.
+- **Retreat:** Moves the gripper away from the placed object.
+- **Move to Home:** Returns the arm to its home configuration.
 
-Each stage can be planned independently, allowing flexible and modular task construction. MTC also supports collision checking, grasp evaluation, and solution ranking across different stage combinations.
-
-For more detailed information on MTC stages, containers, solvers, and implementation, the official documentation provides comprehensive resources. Available at: [MoveIt Task Constructor](https://moveit.picknik.ai/main/doc/concepts/moveit_task_constructor/moveit_task_constructor.html)
+Each stage can be planned independently if possible, allowing flexible and modular task construction. MTC also supports collision checking, grasp evaluation, and solution ranking across different stage combinations.
 
 [![MTC pick-and-place demo](https://img.youtube.com/vi/PLACEHOLDER/0.jpg)](https://github.com/user-attachments/assets/096006e7-8578-4788-ac50-bd5d52b4816f)
 
@@ -120,7 +128,7 @@ For more detailed information on MTC stages, containers, solvers, and implementa
 
 OctoMap is an octree-based framework for representing 3D occupancy information of the environment. Unlike dense point clouds, OctoMap uses a hierarchical data structure where large empty spaces are stored at coarse resolution, while areas containing obstacles are subdivided into finer voxels. This makes OctoMap memory-efficient and computationally practical for motion planning.
 
-In MoveIt2, OctoMap is integrated through the Occupancy Map Monitor, which builds and maintains a 3D representation of the environment using sensor data such as point clouds or depth images (see **Figure 7**). This occupancy map is passed directly to the collision checking library, enabling the robot to avoid obstacles during motion planning.
+In MoveIt2, OctoMap is integrated through the Occupancy Map Monitor, which builds and maintains a 3D representation of the environment using sensor data such as point clouds or depth images (see **Figure 6**). This occupancy map is passed directly to the collision checking library, enabling the robot to avoid obstacles during motion planning.
 
 **Key configuration parameters include:**
 
@@ -136,7 +144,7 @@ In MoveIt2, OctoMap is integrated through the Occupancy Map Monitor, which build
 All MoveIt Task Constructor stages (approach, grasp, lift, place, retreat) reference the OctoMap during motion planning to generate collision-free trajectories.
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/16937b72-2a00-4fba-8f1a-048af273ac91" width="400" alt="Figure 7: Octomap from pointcloud" />
+    <img src="https://github.com/user-attachments/assets/16937b72-2a00-4fba-8f1a-048af273ac91" width="400" alt="Figure 6: Octomap from pointcloud" />
     <figcaption>
         <strong>Figure 7:</strong> Octomap from pointcloud
     </figcaption>
