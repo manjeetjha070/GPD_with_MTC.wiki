@@ -1,0 +1,21 @@
+== Summary ==
+
+This project presented an integrated robotic pick-and-place framework combining Grasp Pose Detection (GPD) with MoveIt Task Constructor (MTC). The main contributions and achievements of this work are summarized as follows.
+
+The original GPD package was ported from ROS1 to ROS2, and a trigger service was added to activate grasp detection on demand, making the system more efficient for pick-and-place tasks by avoiding continuous processing. A complete pick-and-place pipeline was developed that combines GPD grasp detection with MTC, enabling autonomous grasping of unknown objects without prior object models. A combined score function was introduced that considers not only the CNN-based GPD score but also additional metrics such as grasp height, top-down orientation, and distance to the robot; this significantly improved practical grasp selection compared to using only GPD scores. OctoMap was enabled in the MoveIt2 planning scene for collision checking, and dynamic obstacle avoidance was demonstrated where the robot successfully stopped execution when a new obstacle was placed in its path. A key limitation was identified: partial point clouds can cause the system to misinterpret large objects as smaller graspable objects, leading to failed grasp attempts, which highlights an important challenge for eye-in-hand perception systems.
+
+== Outlook ==
+
+Several directions for future work have been identified to further improve the system. These improvements would enhance the robustness, flexibility, and applicability of the system in unstructured environments.
+
+Currently, the system is entirely dependent on GPD for grasp generation. A more modular architecture could be implemented where the system accepts grasps from any detection method whether from GPD, another learning-based approach, or a manually specified pose and executes them through the MTC pipeline. This would make the system more flexible and allow it to be used with different grasp detectors without modifying the core execution logic.
+
+A multi-view point cloud fusion node can be added to acquire point clouds from multiple views and fuse them together. This would reduce noise, fill occluded regions, and provide more complete object representations, addressing the partial point cloud drawback observed in the experiments.
+
+Obstacle avoidance can be tested and refined with complete point cloud representations, enabling more reliable planning in cluttered environments.
+
+Object segmentation can be implemented to select specific objects of interest, allowing the robot to grasp a particular object among multiple candidates rather than just any graspable object.
+
+MoveIt can be integrated with a mobile robot base to reach grasp poses that are not reachable due to inverse kinematics limitations, extending the workspace and allowing grasping from different approach directions.
+
+The system can be extended to handle moving objects. This would require real-time perception, faster planning, and predictive tracking of object motion.
