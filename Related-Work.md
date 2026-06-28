@@ -48,15 +48,15 @@ Assuming a noisy point cloud, neither condition is strictly necessary or suffici
 
    where n̂(p) is the outward pointing unit surface normal at p, calculated using standard methods, and Br(p) denotes the r-ball (sphere of radius r) about the point p.
 
-   Let F(p) = [v₃(p) v₂(p) v₁(p)] denote the orthogonal Darboux frame at p (see **Figure 8**), where:
+   Let F(p) = [v₃(p) v₂(p) v₁(p)] denote the orthogonal Darboux frame at p (see **Figure 7**), where:
    - v₁(p) corresponds to the largest eigenvalue of M(p) (axis of minor principal curvature)
    - v₂(p) corresponds to the middle eigenvalue (axis of major principal curvature)
    - v₃(p) corresponds to the smallest eigenvalue (smoothed estimate of the surface normal)
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/197bfa46-f4bd-4fca-b10b-6413708aca9e" width="400" alt="Figure 8: Coordinate frame with hand superimposed" />
+    <img src="https://github.com/user-attachments/assets/197bfa46-f4bd-4fca-b10b-6413708aca9e" width="400" alt="Figure 7: Coordinate frame with hand superimposed" />
     <figcaption>
-        <strong>Figure 8:</strong> Coordinate frame of F(p) with the hand superimposed at the origin. <sup>[1]</sup>
+        <strong>Figure 7:</strong> Coordinate frame of F(p) with the hand superimposed at the origin. <sup>[1]</sup>
     </figcaption>
 </figure>
 
@@ -74,26 +74,26 @@ Assuming a noisy point cloud, neither condition is strictly necessary or suffici
 
 ### Step 4: Encode Each Candidate
 
-Each grasp candidate is converted into an image-like representation suitable for input to a convolutional neural network. The volume between the gripper fingers is analyzed, distinguishing between occupied space (object surfaces) and unobserved space (occluded regions). This 3D volume is then projected into three orthogonal 2D views (see **Figure 9**):
+Each grasp candidate is converted into an image-like representation suitable for input to a convolutional neural network. The volume between the gripper fingers is analyzed, distinguishing between occupied space (object surfaces) and unobserved space (occluded regions). This 3D volume is then projected into three orthogonal 2D views (see **Figure 8**):
 - Projection along the x-axis
 - Projection along the y-axis
 - Projection along the z-axis
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/9c4a693a-24cf-49e0-b2fd-7e9db42bc8ca" width="400" alt="Figure 9: Encoding grasp candidates into three orthogonal 2D views" />
+    <img src="https://github.com/user-attachments/assets/9c4a693a-24cf-49e0-b2fd-7e9db42bc8ca" width="400" alt="Figure 8: Encoding grasp candidates into three orthogonal 2D views" />
     <figcaption>
-        <strong>Figure 9:</strong> Encoding grasp candidates – the volume between the gripper fingers is projected into three orthogonal 2D views. <sup>[1]</sup>
+        <strong>Figure 8:</strong> Encoding grasp candidates – the volume between the gripper fingers is projected into three orthogonal 2D views. <sup>[1]</sup>
     </figcaption>
 </figure>
 
-For each projection, five channels of information are extracted (see **Figure 10**):
+For each projection, five channels of information are extracted (see **Figure 9**):
 - **Occupied surface (Io):** Heightmap of points in contact with the object (1 channel)
 - **Unobserved space (Iu):** Regions occluded from the sensor view (1 channel)
 - **Surface normals (In):** Orientation of object surfaces (3 channels)
 <figure>
-    <img src="https://github.com/user-attachments/assets/2db11d96-fb7b-4e36-b867-137eea44a73b" width="400" alt="Figure 10: Input channel representation" />
+    <img src="https://github.com/user-attachments/assets/2db11d96-fb7b-4e36-b867-137eea44a73b" width="400" alt="Figure 9: Input channel representation" />
     <figcaption>
-        <strong>Figure 10:</strong> Input channel representation. <sup>[1]</sup>
+        <strong>Figure 9:</strong> Input channel representation. <sup>[1]</sup>
     </figcaption>
 </figure>
 
@@ -112,12 +112,12 @@ The network is trained on a real dataset (BigBird), which pairs real point cloud
 
 Instead of using standard classification accuracy, GPD uses Recall at High Precision (RAHP) as the evaluation metric. This is because accuracy alone can be misleading in grasp detection. False positives are particularly dangerous – a single bad grasp can cause the entire system to fail.
 
-The RAHP metric is achieved by adjusting the classifier acceptance threshold. By setting a very high precision threshold (e.g., 99%), the number of false positives is minimized, even if recall (the proportion of true positives found) decreases. Since thousands of grasp candidates are generated, even a low recall yields many viable grasps (see **Figure 11**).
+The RAHP metric is achieved by adjusting the classifier acceptance threshold. By setting a very high precision threshold (e.g., 99%), the number of false positives is minimized, even if recall (the proportion of true positives found) decreases. Since thousands of grasp candidates are generated, even a low recall yields many viable grasps (see **Figure 10**).
 
 <figure>
-    <img src="https://github.com/user-attachments/assets/f4f0727f-269c-4088-944d-6c071cd172e7" width="400" alt="Figure 11: Precision-recall diagram" />
+    <img src="https://github.com/user-attachments/assets/f4f0727f-269c-4088-944d-6c071cd172e7" width="400" alt="Figure 10: Precision-recall diagram" />
     <figcaption>
-        <strong>Figure 11:</strong> Precision-recall diagram – precision measures how many retrieved items are relevant; recall measures how many relevant items are retrieved. 
+        <strong>Figure 10:</strong> Precision-recall diagram – precision measures how many retrieved items are relevant; recall measures how many relevant items are retrieved. 
         <a href="https://en.wikipedia.org/wiki/Precision_and_recall">Precision and recall</a>
     </figcaption>
 </figure>
